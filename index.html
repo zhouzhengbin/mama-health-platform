@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>妈妈的健康小屋 🌸</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&display=swap');
+
+  :root {
+    --warm-red: #E85D5D;
+    --warm-orange: #F4A261;
+    --warm-yellow: #F9C74F;
+    --warm-green: #90BE6D;
+    --warm-blue: #4CC9F0;
+    --warm-purple: #C77DFF;
+    --bg-cream: #FFF8F0;
+    --bg-warm: #FEF3E8;
+    --text-dark: #2D1B0E;
+    --text-mid: #6B4C3B;
+    --card-white: rgba(255,255,255,0.95);
+    --shadow: 0 8px 32px rgba(232,93,93,0.12);
+    --radius: 24px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'ZCOOL XiaoWei', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg-cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== SPLASH SCREEN ===== */
+  #splash {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(160deg, #FF9A9E 0%, #FAD0C4 40%, #FEE9D1 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  #splash.hide { opacity: 0; transform: scale(1.05); pointer-events: none; }
+  .splash-sun {
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, #FFE066 30%, #FFAA00 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 60px #FFD700, 0 0 120px rgba(255,210,0,0.4);
+    animation: sunPulse 3s ease-in-out infinite;
+    margin-bottom: 30px; position: relative;
+  }
+  .splash-sun::after {
+    content: '☀️'; font-size: 60px; position: absolute;
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+  }
+  @keyframes sunPulse {
+    0%,100% { box-shadow: 0 0 60px #FFD700, 0 0 120px rgba(255,210,0,0.4); transform: scale(1); }
+    50% { box-shadow: 0 0 80px #FFD700, 0 0 160px rgba(255,210,0,0.5); transform: scale(1.05); }
+  }
+  .splash-title {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 42px; color: #8B2E2E; letter-spacing: 4px;
+    text-shadow: 2px 2px 0 rgba(255,255,255,0.6);
+    margin-bottom: 12px; animation: fadeInUp 1s ease 0.3s both;
+  }
+  .splash-sub {
+    font-size: 20px; color: #B04040; letter-spacing: 2px;
+    animation: fadeInUp 1s ease 0.6s both;
+  }
+  .splash-flowers {
+    position: absolute; width: 100%; height: 100%; pointer-events: none; overflow: hidden;
+  }
+  .flower {
+    position: absolute; font-size: 28px;
+    animation: floatFlower 6s ease-in-out infinite;
+  }
+  @keyframes floatFlower {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(15deg); }
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== TOP HEADER ===== */
+  .top-header {
+    background: linear-gradient(135deg, #FF6B6B 0%, #E85D5D 50%, #C94040 100%);
+    padding: 20px 20px 30px;
+    position: relative; overflow: hidden;
+  }
+  .top-header::before {
+    content: ''; position: absolute; bottom: -20px; left: 0; right: 0;
+    height: 40px; background: var(--bg-cream);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  }
+  .header-greeting {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
+  }
+  .avatar {
+    width: 70px; height: 70px; border-radius: 50%;
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px; border: 3px solid rgba(255,255,255,0.8);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    flex-shrink: 0;
+  }
+  .greeting-text h1 {
+    font-family: 'Ma Shan Zheng', cursive;
+    color: white; font-size: 28px; letter-spacing: 2px;
+  }
+  .greeting-text p { color: rgba(255,255,255,0.85); font-size: 16px; margin-top: 4px; }
+  .weather-row {
+    display: flex; align-items: center; gap: 20px;
+    background: rgba(255,255,255,0.2); border-radius: 16px; padding: 12px 16px;
+    backdrop-filter: blur(10px);
+  }
+  .weather-item { display: flex; align-items: center; gap: 8px; color: white; font-size: 17px; }
+  .date-time { margin-left: auto; text-align: right; color: rgba(255,255,255,0.9); font-size: 15px; }
+
+  /* ===== SCROLLING NOTICE ===== */
+  .notice-bar {
+    background: #FFF3CD; border-left: 5px solid #F4A261;
+    padding: 12px 16px; margin: 16px; border-radius: 12px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 17px; color: #8B4513; font-weight: bold;
+    overflow: hidden;
+  }
+  .notice-scroll { flex: 1; overflow: hidden; }
+  .notice-scroll span {
+    display: inline-block; white-space: nowrap;
+    animation: scrollText 20s linear infinite;
+  }
+  @keyframes scrollText {
+    from { transform: translateX(100%); }
+    to { transform: translateX(-100%); }
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  .main-content { padding: 0 16px 120px; }
+
+  /* ===== SECTION TITLES ===== */
+  .section-title {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 26px; color: var(--text-dark);
+    margin: 24px 0 14px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after {
+    content: ''; flex: 1; height: 2px;
+    background: linear-gradient(to right, var(--warm-orange), transparent);
+    border-radius: 2px;
+  }
+
+  /* ===== VITAL SIGNS CARDS ===== */
+  .vital-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 8px;
+  }
+  .vital-card {
+    background: var(--card-white); border-radius: var(--radius);
+    padding: 20px 16px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    position: relative; overflow: hidden; transition: transform 0.2s;
+    cursor: pointer; border: 2px solid transparent;
+  }
+  .vital-card:active { transform: scale(0.97); }
+  .vital-card .icon { font-size: 42px; margin-bottom: 8px; }
+  .vital-card .name { font-size: 18px; color: var(--text-mid); margin-bottom: 6px; }
+  .vital-card .value { font-size: 28px; font-weight: bold; }
+  .vital-card .status {
+    font-size: 14px; padding: 4px 12px; border-radius: 20px;
+    margin-top: 8px; font-weight: bold;
+  }
+  .status-good { background: #E8F8E8; color: #2D9E2D; }
+  .status-warn { background: #FFF3E0; color: #E57C00; }
+  .status-bad { background: #FFE8E8; color: #D32F2F; }
+  .vital-card.blood-pressure { border-color: #FFB3B3; background: linear-gradient(135deg, #FFF5F5, #FFF); }
+  .vital-card.blood-sugar { border-color: #FFD9A8; background: linear-gradient(135deg, #FFFBF5, #FFF); }
+  .vital-card.heart { border-color: #FFB3CC; background: linear-gradient(135deg, #FFF5F8, #FFF); }
+  .vital-card.weight { border-color: #B3E0FF; background: linear-gradient(135deg, #F5FBFF, #FFF); }
+  .record-btn {
+    width: 100%; margin-top: 12px; padding: 12px;
+    background: linear-gradient(135deg, var(--warm-red), #FF8C69);
+    color: white; border: none; border-radius: 16px;
+    font-size: 18px; font-family: inherit; cursor: pointer;
+    box-shadow: 0 4px 16px rgba(232,93,93,0.35); transition: transform 0.2s;
+  }
+  .record-btn:active { transform: scale(0.97); }
+
+  /* ===== QUICK ACTION BUTTONS ===== */
+  .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .quick-btn {
+    background: var(--card-white); border-radius: 20px;
+    padding: 18px 8px; display: flex; flex-direction: column;
+    align-items: center; gap: 8px; box-shadow: var(--shadow);
+    cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+    border: none; font-family: inherit;
+  }
+  .quick-btn:active { transform: scale(0.93); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+  .quick-btn .qicon { font-size: 36px; }
+  .quick-btn .qlabel { font-size: 15px; color: var(--text-mid); font-weight: bold; }
+
+  /* ===== HEALTH MODULES ===== */
+  .module-scroll { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 12px; -webkit-overflow-scrolling: touch; }
+  .module-scroll::-webkit-scrollbar { display: none; }
+  .module-card {
+    flex-shrink: 0; width: 160px; border-radius: var(--radius);
+    padding: 20px 16px; text-align: center; cursor: pointer;
+    transition: transform 0.2s; position: relative; overflow: hidden;
+  }
+  .module-card:active { transform: scale(0.95); }
+  .module-card .micon { font-size: 48px; margin-bottom: 10px; }
+  .module-card .mtitle { font-size: 19px; color: white; font-weight: bold; margin-bottom: 6px; }
+  .module-card .msub { font-size: 13px; color: rgba(255,255,255,0.85); }
+  .m-heart { background: linear-gradient(135deg, #FF6B9D, #FF4B8A); }
+  .m-joint { background: linear-gradient(135deg, #45B7D1, #2196F3); }
+  .m-blood { background: linear-gradient(135deg, #FF6B6B, #E53935); }
+  .m-sugar { background: linear-gradient(135deg, #F4A261, #E65100); }
+  .m-vein { background: linear-gradient(135deg, #8E44AD, #6C3483); }
+  .m-mental { background: linear-gradient(135deg, #27AE60, #1E8449); }
+  .m-sleep { background: linear-gradient(135deg, #5B5EA6, #3D3D8F); }
+  .m-nutrition { background: linear-gradient(135deg, #F39C12, #D68910); }
+
+  /* ===== TODAY SCHEDULE ===== */
+  .schedule-list { display: flex; flex-direction: column; gap: 12px; }
+  .schedule-item {
+    background: var(--card-white); border-radius: 18px; padding: 16px 18px;
+    display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow);
+    cursor: pointer; transition: transform 0.2s;
+  }
+  .schedule-item:active { transform: scale(0.98); }
+  .stime {
+    background: linear-gradient(135deg, #FF6B6B, #E85D5D);
+    color: white; border-radius: 12px; padding: 8px 12px;
+    font-size: 16px; font-weight: bold; text-align: center;
+    min-width: 70px; flex-shrink: 0;
+  }
+  .stask { flex: 1; }
+  .stask .stitle { font-size: 19px; color: var(--text-dark); font-weight: bold; }
+  .stask .sdesc { font-size: 15px; color: var(--text-mid); margin-top: 3px; }
+  .s-done { opacity: 0.5; }
+  .s-done .stask .stitle { text-decoration: line-through; }
+  .check-circle {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 3px solid #E0E0E0; display: flex; align-items: center;
+    justify-content: center; font-size: 20px; flex-shrink: 0;
+    transition: all 0.3s; background: white;
+  }
+  .check-circle.done { background: var(--warm-green); border-color: var(--warm-green); }
+
+  /* ===== MEDICINE REMINDER ===== */
+  .medicine-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .med-card {
+    background: var(--card-white); border-radius: 20px; padding: 16px;
+    box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px;
+    cursor: pointer; transition: transform 0.2s; position: relative;
+  }
+  .med-card:active { transform: scale(0.97); }
+  .med-top { display: flex; align-items: center; gap: 10px; }
+  .med-icon { font-size: 32px; }
+  .med-info .med-name { font-size: 18px; font-weight: bold; color: var(--text-dark); }
+  .med-info .med-dose { font-size: 14px; color: var(--text-mid); }
+  .med-time-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .med-time {
+    padding: 5px 10px; border-radius: 10px; font-size: 14px; font-weight: bold;
+    background: #FFF3E0; color: #E65100;
+  }
+  .med-taken { background: #E8F5E9; color: #2E7D32; }
+  .take-btn {
+    width: 100%; padding: 10px; border: none; border-radius: 14px;
+    font-size: 16px; font-family: inherit; cursor: pointer; transition: all 0.2s;
+    background: linear-gradient(135deg, #FF6B6B, #E85D5D); color: white;
+    font-weight: bold;
+  }
+  .take-btn.taken { background: linear-gradient(135deg, #90BE6D, #52A041); }
+
+  /* ===== AI CHAT ===== */
+  .ai-chat-area {
+    background: var(--card-white); border-radius: var(--radius);
+    padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px;
+    max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+  }
+  .chat-bubble {
+    max-width: 85%; padding: 14px 18px; border-radius: 20px;
+    font-size: 18px; line-height: 1.6; position: relative;
+  }
+  .chat-ai {
+    background: linear-gradient(135deg, #FF6B9D10, #FF6B6B10);
+    border: 2px solid #FFB3B3; align-self: flex-start; border-radius: 4px 20px 20px 20px;
+  }
+  .chat-ai::before { content: '👩‍⚕️ 健康助手'; display: block; font-size: 13px; color: #E85D5D; margin-bottom: 6px; font-weight: bold; }
+  .chat-user {
+    background: linear-gradient(135deg, #FF6B6B, #E85D5D);
+    color: white; align-self: flex-end; border-radius: 20px 4px 20px 20px;
+  }
+  .quick-questions { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
+  .quick-questions::-webkit-scrollbar { display: none; }
+  .q-chip {
+    flex-shrink: 0; padding: 10px 16px;
+    background: linear-gradient(135deg, #FF6B9D20, #FF6B6B20);
+    border: 2px solid #FFB3B3; border-radius: 24px;
+    font-size: 16px; color: var(--text-dark); cursor: pointer; white-space: nowrap;
+    transition: all 0.2s; font-family: inherit;
+  }
+  .q-chip:active { background: linear-gradient(135deg, #FF6B6B, #E85D5D); color: white; }
+  .chat-input-row { display: flex; gap: 10px; align-items: center; }
+  .chat-input {
+    flex: 1; padding: 14px 18px; border-radius: 20px;
+    border: 2px solid #FFB3B3; font-size: 18px; font-family: inherit;
+    outline: none; background: #FFF5F5;
+  }
+  .send-btn {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: linear-gradient(135deg, #FF6B6B, #E85D5D);
+    border: none; font-size: 22px; cursor: pointer; flex-shrink: 0;
+    box-shadow: 0 4px 16px rgba(232,93,93,0.4); transition: transform 0.2s;
+  }
+  .send-btn:active { transform: scale(0.9); }
+
+  /* ===== EXERCISES ===== */
+  .exercise-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .exercise-card {
+    background: var(--card-white); border-radius: 20px;
+    overflow: hidden; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.2s;
+  }
+  .exercise-card:active { transform: scale(0.97); }
+  .ex-visual {
+    height: 100px; display: flex; align-items: center; justify-content: center;
+    font-size: 60px; position: relative;
+  }
+  .ex-info { padding: 12px 14px; }
+  .ex-title { font-size: 18px; font-weight: bold; color: var(--text-dark); margin-bottom: 4px; }
+  .ex-detail { font-size: 14px; color: var(--text-mid); }
+  .ex-tag {
+    display: inline-block; padding: 3px 10px; border-radius: 10px;
+    font-size: 13px; font-weight: bold; margin-top: 6px;
+  }
+  .tag-easy { background: #E8F5E9; color: #2E7D32; }
+  .tag-medium { background: #FFF3E0; color: #E65100; }
+
+  /* ===== MOOD TRACKER ===== */
+  .mood-row {
+    display: flex; gap: 12px; justify-content: space-around;
+    background: var(--card-white); border-radius: var(--radius);
+    padding: 20px; box-shadow: var(--shadow); margin-bottom: 14px;
+  }
+  .mood-item {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    cursor: pointer; transition: transform 0.3s;
+    padding: 8px; border-radius: 16px; transition: all 0.3s;
+  }
+  .mood-item:active { transform: scale(0.9); }
+  .mood-item.selected { background: #FFF3E0; transform: scale(1.15); }
+  .mood-emoji { font-size: 44px; }
+  .mood-label { font-size: 15px; color: var(--text-mid); }
+
+  /* ===== FAMILY CONNECT ===== */
+  .family-card {
+    background: linear-gradient(135deg, #FFE0EC, #FFF5F5);
+    border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+    border: 2px solid #FFB3CC;
+  }
+  .family-members { display: flex; gap: 16px; margin: 14px 0; overflow-x: auto; }
+  .member {
+    flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    cursor: pointer;
+  }
+  .member-avatar {
+    width: 64px; height: 64px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; border: 3px solid #FF6B9D;
+    background: white; box-shadow: 0 4px 12px rgba(255,107,157,0.3);
+    transition: transform 0.2s;
+  }
+  .member-avatar:active { transform: scale(0.9); }
+  .member-name { font-size: 16px; color: var(--text-mid); }
+  .call-btn {
+    width: 100%; padding: 16px; border: none; border-radius: 18px;
+    background: linear-gradient(135deg, #FF6B9D, #FF4B8A);
+    color: white; font-size: 20px; font-family: inherit; cursor: pointer;
+    font-weight: bold; box-shadow: 0 6px 20px rgba(255,75,138,0.35);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: transform 0.2s;
+  }
+  .call-btn:active { transform: scale(0.97); }
+
+  /* ===== KNOWLEDGE CARDS ===== */
+  .knowledge-scroll { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 12px; }
+  .knowledge-scroll::-webkit-scrollbar { display: none; }
+  .know-card {
+    flex-shrink: 0; width: 220px; border-radius: var(--radius);
+    overflow: hidden; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.2s;
+  }
+  .know-card:active { transform: scale(0.97); }
+  .know-visual {
+    height: 120px; display: flex; align-items: center; justify-content: center;
+    font-size: 70px; position: relative; overflow: hidden;
+  }
+  .know-body { padding: 14px; background: white; }
+  .know-title { font-size: 18px; font-weight: bold; color: var(--text-dark); margin-bottom: 6px; }
+  .know-preview { font-size: 14px; color: var(--text-mid); line-height: 1.5; }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    background: white;
+    box-shadow: 0 -4px 30px rgba(0,0,0,0.12);
+    display: flex; border-radius: 24px 24px 0 0;
+    padding: 8px 0 env(safe-area-inset-bottom, 8px);
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 4px; padding: 10px 4px; cursor: pointer; transition: transform 0.2s;
+    border: none; background: transparent; font-family: inherit;
+  }
+  .nav-item:active { transform: scale(0.9); }
+  .nav-icon { font-size: 28px; transition: transform 0.3s; }
+  .nav-label { font-size: 13px; color: #999; }
+  .nav-item.active .nav-icon { transform: scale(1.2); }
+  .nav-item.active .nav-label { color: var(--warm-red); font-weight: bold; }
+
+  /* ===== PAGES ===== */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 500;
+    background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+    display: flex; align-items: flex-end; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: all; }
+  .modal-sheet {
+    width: 100%; max-width: 600px;
+    background: white; border-radius: 28px 28px 0 0;
+    padding: 20px 20px env(safe-area-inset-bottom, 20px);
+    transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    max-height: 85vh; overflow-y: auto;
+  }
+  .modal-overlay.show .modal-sheet { transform: translateY(0); }
+  .modal-handle {
+    width: 48px; height: 5px; background: #E0E0E0; border-radius: 3px;
+    margin: 0 auto 16px;
+  }
+  .modal-title {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 28px; color: var(--text-dark); margin-bottom: 16px; text-align: center;
+  }
+
+  /* ===== RECORD MODAL ===== */
+  .input-group { margin-bottom: 20px; }
+  .input-label { font-size: 20px; color: var(--text-mid); margin-bottom: 10px; display: block; font-weight: bold; }
+  .big-input {
+    width: 100%; padding: 16px 20px; border: 3px solid #FFB3B3;
+    border-radius: 16px; font-size: 28px; font-family: inherit; text-align: center;
+    outline: none; color: var(--text-dark); background: #FFF5F5;
+    transition: border-color 0.2s;
+  }
+  .big-input:focus { border-color: var(--warm-red); }
+  .save-btn {
+    width: 100%; padding: 18px; border: none; border-radius: 20px;
+    background: linear-gradient(135deg, #FF6B6B, #E85D5D);
+    color: white; font-size: 22px; font-family: inherit; cursor: pointer;
+    font-weight: bold; box-shadow: 0 6px 24px rgba(232,93,93,0.4);
+    transition: transform 0.2s;
+  }
+  .save-btn:active { transform: scale(0.97); }
+
+  /* ===== HEALTH MODULE DETAIL ===== */
+  .module-detail { padding: 20px; }
+  .module-header {
+    text-align: center; padding: 30px 20px;
+    border-radius: var(--radius); margin-bottom: 20px; color: white;
+  }
+  .module-header .big-icon { font-size: 80px; margin-bottom: 10px; }
+  .module-header h2 { font-family: 'Ma Shan Zheng', cursive; font-size: 32px; }
+  .info-block {
+    background: var(--card-white); border-radius: 20px;
+    padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow);
+  }
+  .info-block h3 { font-size: 22px; color: var(--text-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .info-block p { font-size: 18px; color: var(--text-mid); line-height: 1.8; }
+  .tip-list { list-style: none; }
+  .tip-list li { font-size: 18px; color: var(--text-mid); padding: 10px 0; border-bottom: 1px solid #f0f0f0; display: flex; align-items: flex-start; gap: 10px; }
+  .tip-list li:last-child { border-bottom: none; }
+  .tip-list li::before { content: '✅'; flex-shrink: 0; }
+
+  /* ===== ANIMATIONS ===== */
+  .pulse-ring {
+    animation: pulseRing 2s ease-in-out infinite;
+  }
+  @keyframes pulseRing {
+    0% { box-shadow: 0 0 0 0 rgba(232, 93, 93, 0.4); }
+    70% { box-shadow: 0 0 0 12px rgba(232, 93, 93, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(232, 93, 93, 0); }
+  }
+  .bounce-in {
+    animation: bounceIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @keyframes bounceIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .slide-up {
+    animation: slideUp 0.5s ease both;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== STEP COUNTER ===== */
+  .step-circle {
+    width: 180px; height: 180px; border-radius: 50%;
+    background: conic-gradient(#FF6B6B var(--progress, 0deg), #f0f0f0 0deg);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px; position: relative;
+    box-shadow: 0 8px 32px rgba(232,93,93,0.25);
+  }
+  .step-inner {
+    width: 140px; height: 140px; border-radius: 50%;
+    background: white; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    box-shadow: inset 0 4px 16px rgba(0,0,0,0.08);
+  }
+  .step-num { font-size: 42px; font-weight: bold; color: var(--warm-red); }
+  .step-label { font-size: 16px; color: var(--text-mid); }
+
+  /* ===== FOOD DIARY ===== */
+  .food-log { display: flex; flex-direction: column; gap: 10px; }
+  .food-item {
+    background: var(--card-white); border-radius: 16px; padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  }
+  .food-emoji { font-size: 36px; }
+  .food-info { flex: 1; }
+  .food-name { font-size: 18px; font-weight: bold; color: var(--text-dark); }
+  .food-cal { font-size: 14px; color: var(--text-mid); }
+  .food-time { font-size: 14px; color: #999; }
+
+  /* Floating heart animation */
+  .floating-hearts { position: fixed; pointer-events: none; z-index: 9998; top: 0; left: 0; width: 100%; height: 100%; }
+  .fheart { position: absolute; animation: floatHeart 3s ease-out forwards; font-size: 24px; opacity: 1; }
+  @keyframes floatHeart { to { transform: translateY(-300px) scale(0.5); opacity: 0; } }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.75); color: white; padding: 16px 28px;
+    border-radius: 16px; font-size: 20px; z-index: 9990; pointer-events: none;
+    opacity: 0; transition: opacity 0.3s; text-align: center;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- FLOATING HEARTS LAYER -->
+<div class="floating-hearts" id="floatingHearts"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- SPLASH SCREEN -->
+<div id="splash">
+  <div class="splash-flowers" id="splashFlowers"></div>
+  <div class="splash-sun"></div>
+  <div class="splash-title">妈妈的健康小屋</div>
+  <div class="splash-sub">🌸 每天健康，幸福每一天 🌸</div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="opacity:0; transition: opacity 0.5s;">
+
+  <!-- ===== PAGE: 首页 ===== -->
+  <div id="page-home" class="page active">
+    <!-- Header -->
+    <div class="top-header">
+      <div class="header-greeting">
+        <div class="avatar">👵</div>
+        <div class="greeting-text">
+          <h1 id="greetingText">早上好，妈妈！</h1>
+          <p id="greetingSub">今天天气不错，记得喝水哦 💧</p>
+        </div>
+      </div>
+      <div class="weather-row">
+        <div class="weather-item">📅 <span id="dateDisplay"></span></div>
+        <div class="weather-item">🌤️ <span id="weatherDisplay">晴，18°C</span></div>
+        <div class="weather-item">💦 <span id="waterCount">喝水 <b id="wc">0</b>/8杯</span></div>
+      </div>
+    </div>
+
+    <!-- Notice -->
+    <div class="notice-bar">
+      <span>📢</span>
+      <div class="notice-scroll">
+        <span>🌸 温馨提示：今天记得按时吃药哦！高血压药物要坚持服用，不能随意停药～ 膝盖不舒服可以做热敷，别忘了多喝水，每天8杯水身体好！</span>
+      </div>
+    </div>
+
+    <div class="main-content">
+
+      <!-- 今日健康指标 -->
+      <div class="section-title">📊 今日健康指标</div>
+      <div class="vital-grid">
+        <div class="vital-card blood-pressure" onclick="openRecord('blood-pressure')">
+          <div class="icon">🩸</div>
+          <div class="name">血压</div>
+          <div class="value" id="bpValue">-- / --</div>
+          <div class="status status-warn" id="bpStatus">请记录</div>
+        </div>
+        <div class="vital-card blood-sugar" onclick="openRecord('blood-sugar')">
+          <div class="icon">🍬</div>
+          <div class="name">血糖</div>
+          <div class="value" id="bsValue">--</div>
+          <div class="status status-warn" id="bsStatus">请记录</div>
+        </div>
+        <div class="vital-card heart pulse-ring" onclick="openRecord('heart-rate')">
+          <div class="icon">❤️</div>
+          <div class="name">心率</div>
+          <div class="value" id="hrValue">--</div>
+          <div class="status status-warn" id="hrStatus">请记录</div>
+        </div>
+        <div class="vital-card weight" onclick="openRecord('weight')">
+          <div class="icon">⚖️</div>
+          <div class="name">体重</div>
+          <div class="value" id="wtValue">--</div>
+          <div class="status status-warn" id="wtStatus">请记录</div>
+        </div>
+      </div>
+      <button class="record-btn" onclick="openRecord('all')">📝 点击记录今天的健康数据</button>
+
+      <!-- 快捷功能 -->
+      <div class="section-title">⚡ 快捷功能</div>
+      <div class="quick-grid">
+        <button class="quick-btn" onclick="addWater()">
+          <span class="qicon">💧</span><span class="qlabel">喝水打卡</span>
+        </button>
+        <button class="quick-btn" onclick="showPage('medicine')">
+          <span class="qicon">💊</span><span class="qlabel">吃药提醒</span>
+        </button>
+        <button class="quick-btn" onclick="showPage('exercise')">
+          <span class="qicon">🧘‍♀️</span><span class="qlabel">今日运动</span>
+        </button>
+        <button class="quick-btn" onclick="showPage('mood')">
+          <span class="qicon">😊</span><span class="qlabel">心情记录</span>
+        </button>
+        <button class="quick-btn" onclick="showPage('food')">
+          <span class="qicon">🍚</span><span class="qlabel">饮食记录</span>
+        </button>
+        <button class="quick-btn" onclick="showPage('family')">
+          <span class="qicon">👨‍👩‍👧</span><span class="qlabel">联系家人</span>
+        </button>
+        <button class="quick-btn" onclick="showPage('ai')">
+          <span class="qicon">🤖</span><span class="qlabel">健康问答</span>
+        </button>
+        <button class="quick-btn" onclick="showPage('sleep')">
+          <span class="qicon">😴</span><span class="qlabel">睡眠记录</span>
+        </button>
+      </div>
+
+      <!-- 我的健康专题 -->
+      <div class="section-title">📚 我的健康专题</div>
+      <div class="module-scroll">
+        <div class="module-card m-heart" onclick="openModule('heart')">
+          <div class="micon">❤️</div>
+          <div class="mtitle">心脏术后</div>
+          <div class="msub">心脏手术后注意事项</div>
+        </div>
+        <div class="module-card m-blood" onclick="openModule('hypertension')">
+          <div class="micon">🩸</div>
+          <div class="mtitle">高血压</div>
+          <div class="msub">控压饮食与生活</div>
+        </div>
+        <div class="module-card m-sugar" onclick="openModule('diabetes')">
+          <div class="micon">🍬</div>
+          <div class="mtitle">高血糖</div>
+          <div class="msub">控糖饮食与运动</div>
+        </div>
+        <div class="module-card m-joint" onclick="openModule('knee')">
+          <div class="micon">🦵</div>
+          <div class="mtitle">膝盖保护</div>
+          <div class="msub">膝盖保护与锻炼</div>
+        </div>
+        <div class="module-card m-vein" onclick="openModule('vein')">
+          <div class="micon">🦶</div>
+          <div class="mtitle">静脉曲张</div>
+          <div class="msub">腿部护理与保养</div>
+        </div>
+        <div class="module-card m-mental" onclick="openModule('mental')">
+          <div class="micon">🧠</div>
+          <div class="mtitle">心理健康</div>
+          <div class="msub">远离孤独快乐生活</div>
+        </div>
+      </div>
+
+      <!-- 今日计划 -->
+      <div class="section-title">📋 今日健康计划</div>
+      <div class="schedule-list" id="scheduleList"></div>
+
+      <!-- 健康知识 -->
+      <div class="section-title">💡 健康小知识</div>
+      <div class="knowledge-scroll" id="knowScroll"></div>
+
+    </div>
+  </div>
+
+  <!-- ===== PAGE: 健康专题 ===== -->
+  <div id="page-health" class="page">
+    <div class="top-header">
+      <div class="header-greeting">
+        <div class="avatar">🏥</div>
+        <div class="greeting-text">
+          <h1>我的健康档案</h1>
+          <p>了解自己的身体，做自己的健康管家</p>
+        </div>
+      </div>
+    </div>
+    <div class="main-content" style="padding-top:20px;">
+      <div class="section-title">🔍 我的健康专题</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="module-card m-heart" style="width:auto;" onclick="openModule('heart')">
+          <div class="micon">❤️</div><div class="mtitle">心脏术后护理</div><div class="msub">2020年手术后日常注意</div>
+        </div>
+        <div class="module-card m-blood" style="width:auto;" onclick="openModule('hypertension')">
+          <div class="micon">🩸</div><div class="mtitle">高血压管理</div><div class="msub">控压饮食生活方式</div>
+        </div>
+        <div class="module-card m-sugar" style="width:auto;" onclick="openModule('diabetes')">
+          <div class="micon">🍬</div><div class="mtitle">高血糖控制</div><div class="msub">控糖饮食运动方案</div>
+        </div>
+        <div class="module-card m-joint" style="width:auto;" onclick="openModule('knee')">
+          <div class="micon">🦵</div><div class="mtitle">膝关节保护</div><div class="msub">膝盖护理减轻疼痛</div>
+        </div>
+        <div class="module-card m-vein" style="width:auto;" onclick="openModule('vein')">
+          <div class="micon">🦶</div><div class="mtitle">静脉曲张护理</div><div class="msub">腿部保养与预防</div>
+        </div>
+        <div class="module-card m-mental" style="width:auto;" onclick="openModule('mental')">
+          <div class="micon">😊</div><div class="mtitle">心理健康</div><div class="msub">快乐情绪管理</div>
+        </div>
+        <div class="module-card m-sleep" style="width:auto;" onclick="openModule('sleep')">
+          <div class="micon">😴</div><div class="mtitle">睡眠质量</div><div class="msub">提高睡眠的方法</div>
+        </div>
+        <div class="module-card m-nutrition" style="width:auto;" onclick="openModule('nutrition')">
+          <div class="micon">🥗</div><div class="mtitle">营养饮食</div><div class="msub">适合三高老人食谱</div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:24px;">📈 健康趋势</div>
+      <div style="background:var(--card-white);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);">
+        <p style="font-size:19px;color:var(--text-mid);text-align:center;padding:20px 0;">
+          📊 每天记录数据后，这里会显示您的健康变化趋势图<br><br>
+          <span style="font-size:16px;">坚持记录，医生看诊时也可以展示给医生看哦！</span>
+        </p>
+        <div style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap;">
+          <div style="text-align:center;background:#FFF5F5;border-radius:16px;padding:16px 24px;">
+            <div style="font-size:28px;color:var(--warm-red);font-weight:bold;" id="totalDays">0</div>
+            <div style="font-size:16px;color:var(--text-mid);">累计记录天数</div>
+          </div>
+          <div style="text-align:center;background:#F5FBFF;border-radius:16px;padding:16px 24px;">
+            <div style="font-size:28px;color:#2196F3;font-weight:bold;" id="totalWater">0</div>
+            <div style="font-size:16px;color:var(--text-mid);">累计喝水杯数</div>
+          </div>
+          <div style="text-align:center;background:#F5FFF5;border-radius:16px;padding:16px 24px;">
+            <div style="font-size:28px;color:#4CAF50;font-weight:bold;" id="medDays">0</div>
+            <div style="font-size:16px;color:var(--text-mid);">按时吃药天数</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: 运动 ===== -->
+  <div id="page-exercise" class="page">
+    <div class="top-header">
+      <div class="header-greeting">
+        <div class="avatar">🧘‍♀️</div>
+        <div class="greeting-text">
+          <h1>今日运动</h1>
+          <p>适合心脏术后的温和运动</p>
+        </div>
+      </div>
+    </div>
+    <div class="main-content" style="padding-top:20px;" id="exercisePage">
+      <div class="section-title">🚶 今日步数</div>
+      <div style="background:var(--card-white);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);text-align:center;margin-bottom:20px;">
+        <div class="step-circle" id="stepCircle" style="--progress: 108deg;">
+          <div class="step-inner">
+            <div class="step-num" id="stepCount">3000</div>
+            <div class="step-label">步 / 目标6000</div>
+          </div>
+        </div>
+        <p style="font-size:18px;color:var(--text-mid);">💪 已完成目标的 <b style="color:var(--warm-red);">50%</b>，继续加油！</p>
+        <button onclick="addSteps()" style="margin-top:14px;padding:12px 28px;background:linear-gradient(135deg,#FF6B6B,#E85D5D);color:white;border:none;border-radius:16px;font-size:18px;font-family:inherit;cursor:pointer;box-shadow:0 4px 16px rgba(232,93,93,0.35);">+ 记录步数</button>
+      </div>
+
+      <div class="section-title">🌿 推荐运动（适合您的身体）</div>
+      <div class="exercise-grid">
+        <div class="exercise-card" onclick="openExercise('walk')">
+          <div class="ex-visual" style="background:linear-gradient(135deg,#E8F5E9,#C8E6C9);">🚶‍♀️</div>
+          <div class="ex-info">
+            <div class="ex-title">慢步散步</div>
+            <div class="ex-detail">每次20-30分钟</div>
+            <span class="ex-tag tag-easy">适合心脏术后</span>
+          </div>
+        </div>
+        <div class="exercise-card" onclick="openExercise('taichi')">
+          <div class="ex-visual" style="background:linear-gradient(135deg,#E3F2FD,#BBDEFB);">🧘‍♀️</div>
+          <div class="ex-info">
+            <div class="ex-title">八段锦</div>
+            <div class="ex-detail">每次15-20分钟</div>
+            <span class="ex-tag tag-easy">膝盖友好</span>
+          </div>
+        </div>
+        <div class="exercise-card" onclick="openExercise('knee')">
+          <div class="ex-visual" style="background:linear-gradient(135deg,#FFF3E0,#FFE0B2);">🦵</div>
+          <div class="ex-info">
+            <div class="ex-title">膝盖热身操</div>
+            <div class="ex-detail">起床前做5分钟</div>
+            <span class="ex-tag tag-easy">减轻疼痛</span>
+          </div>
+        </div>
+        <div class="exercise-card" onclick="openExercise('breath')">
+          <div class="ex-visual" style="background:linear-gradient(135deg,#F3E5F5,#E1BEE7);">🌬️</div>
+          <div class="ex-info">
+            <div class="ex-title">深呼吸练习</div>
+            <div class="ex-detail">每次10分钟</div>
+            <span class="ex-tag tag-easy">降压放松</span>
+          </div>
+        </div>
+        <div class="exercise-card" onclick="openExercise('stretch')">
+          <div class="ex-visual" style="background:linear-gradient(135deg,#E8F5E9,#DCEDC8);">🤸‍♀️</div>
+          <div class="ex-info">
+            <div class="ex-title">坐姿拉伸</div>
+            <div class="ex-detail">坐着做，不伤膝</div>
+            <span class="ex-tag tag-easy">静脉曲张适合</span>
+          </div>
+        </div>
+        <div class="exercise-card" onclick="openExercise('leg')">
+          <div class="ex-visual" style="background:linear-gradient(135deg,#FFF8E1,#FFECB3);">🦶</div>
+          <div class="ex-info">
+            <div class="ex-title">踮脚运动</div>
+            <div class="ex-detail">每次做50下</div>
+            <span class="ex-tag tag-easy">促进腿部循环</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: AI问答 ===== -->
+  <div id="page-ai" class="page">
+    <div class="top-header">
+      <div class="header-greeting">
+        <div class="avatar">🤖</div>
+        <div class="greeting-text">
+          <h1>健康问答助手</h1>
+          <p>有什么不懂的，尽管问我！</p>
+        </div>
+      </div>
+    </div>
+    <div class="main-content" style="padding-top:20px;">
+      <div style="background:#FFF5F5;border-radius:20px;padding:14px;margin-bottom:14px;font-size:17px;color:var(--text-mid);border-left:4px solid var(--warm-red);">
+        💡 <b>温馨提示：</b>我能回答一般健康问题，但不能代替医生。遇到紧急情况请立即拨打120！
+      </div>
+
+      <div class="section-title">💬 常见问题，点击就能问</div>
+      <div class="quick-questions" id="quickQuestions"></div>
+
+      <div class="ai-chat-area" id="chatArea">
+        <div class="chat-bubble chat-ai">
+          您好，妈妈！我是您的专属健康小助手。我了解您做过心脏手术，有高血压、高血糖和膝盖不适，还有静脉曲张。您有什么想问的都可以问我，我会用通俗易懂的话来解释！🌸
+        </div>
+      </div>
+
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="chatInput" placeholder="用语音或文字问我..." />
+        <button class="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: 家人 ===== -->
+  <div id="page-family" class="page">
+    <div class="top-header">
+      <div class="header-greeting">
+        <div class="avatar">👨‍👩‍👧‍👦</div>
+        <div class="greeting-text">
+          <h1>家人陪伴</h1>
+          <p>孩子们都在牵挂着您 ❤️</p>
+        </div>
+      </div>
+    </div>
+    <div class="main-content" style="padding-top:20px;">
+
+      <!-- 今日祝福 -->
+      <div style="background:linear-gradient(135deg,#FF6B9D20,#FF6B6B10);border:2px solid #FFB3CC;border-radius:var(--radius);padding:20px;margin-bottom:20px;text-align:center;">
+        <div style="font-size:40px;margin-bottom:10px;">💌</div>
+        <p style="font-size:22px;color:#C94040;font-family:'Ma Shan Zheng',cursive;line-height:1.8;">
+          妈妈，您辛苦了一辈子，<br>现在好好享福，注意身体。<br>我们永远爱您！❤️
+        </p>
+        <p style="font-size:16px;color:var(--text-mid);margin-top:10px;">—— 来自孩子们的心里话</p>
+      </div>
+
+      <div class="section-title">📞 一键联系家人</div>
+      <div class="family-card">
+        <div class="family-members">
+          <div class="member">
+            <div class="member-avatar">👨</div>
+            <div class="member-name">大儿子</div>
+          </div>
+          <div class="member">
+            <div class="member-avatar">👧</div>
+            <div class="member-name">女儿</div>
+          </div>
+          <div class="member">
+            <div class="member-avatar">👨‍💼</div>
+            <div class="member-name">二儿子</div>
+          </div>
+          <div class="member">
+            <div class="member-avatar">👨‍👩‍👦</div>
+            <div class="member-name">孙子</div>
+          </div>
+          <div class="member">
+            <div class="member-avatar">👩</div>
+            <div class="member-name">儿媳</div>
+          </div>
+        </div>
+        <button class="call-btn" onclick="showToast('📞 正在呼叫家人视频...')">
+          📹 发起家庭视频通话
+        </button>
+      </div>
+
+      <div class="section-title" style="margin-top:20px;">❤️ 给孩子发送健康报告</div>
+      <div style="background:var(--card-white);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);">
+        <p style="font-size:18px;color:var(--text-mid);margin-bottom:14px;">将今天的健康数据一键分享给孩子们，让他们放心！</p>
+        <button onclick="shareHealth()" style="width:100%;padding:16px;border:none;border-radius:18px;background:linear-gradient(135deg,#27AE60,#1E8449);color:white;font-size:20px;font-family:inherit;cursor:pointer;font-weight:bold;display:flex;align-items:center;justify-content:center;gap:10px;">
+          📤 分享今日健康报告给孩子
+        </button>
+      </div>
+
+      <div class="section-title" style="margin-top:20px;">📸 家庭相册</div>
+      <div style="background:var(--card-white);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);text-align:center;">
+        <div style="font-size:60px;margin-bottom:12px;">🖼️</div>
+        <p style="font-size:19px;color:var(--text-mid);">孩子们可以在这里上传全家福照片<br>让您每天都能看到家人笑脸 💕</p>
+        <button onclick="showToast('📸 相册功能开发中...')" style="margin-top:14px;padding:12px 28px;background:linear-gradient(135deg,#FF6B9D,#FF4B8A);color:white;border:none;border-radius:16px;font-size:18px;font-family:inherit;cursor:pointer;">查看家庭相册</button>
+      </div>
+
+      <div class="section-title" style="margin-top:20px;">🆘 紧急联系</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <button onclick="showToast('📞 拨打120...')" style="padding:20px;border:none;border-radius:20px;background:linear-gradient(135deg,#FF4444,#CC0000);color:white;font-size:20px;font-family:inherit;cursor:pointer;font-weight:bold;">
+          🆘 拨打120
+        </button>
+        <button onclick="showToast('📞 联系社区医生...')" style="padding:20px;border:none;border-radius:20px;background:linear-gradient(135deg,#4CAF50,#2E7D32);color:white;font-size:20px;font-family:inherit;cursor:pointer;font-weight:bold;">
+          🏥 社区医生
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: 快乐生活 ===== -->
+  <div id="page-life" class="page">
+    <div class="top-header">
+      <div class="header-greeting">
+        <div class="avatar">🌸</div>
+        <div class="greeting-text">
+          <h1>快乐生活</h1>
+          <p>每一天都是美好的礼物 🎁</p>
+        </div>
+      </div>
+    </div>
+    <div class="main-content" style="padding-top:20px;">
+
+      <div class="section-title">😊 今日心情</div>
+      <div class="mood-row" id="moodRow"></div>
+      <div id="moodMessage" style="background:#FFF3E0;border-radius:16px;padding:16px;font-size:19px;color:#8B4513;text-align:center;margin-bottom:20px;display:none;"></div>
+
+      <div class="section-title">🎵 解闷小活动</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;">
+        <div onclick="openActivity('music')" style="background:linear-gradient(135deg,#9C27B0,#673AB7);border-radius:var(--radius);padding:20px;text-align:center;cursor:pointer;transition:transform 0.2s;" ontouchstart="this.style.transform='scale(0.95)'" ontouchend="this.style.transform='scale(1)'">
+          <div style="font-size:50px;margin-bottom:8px;">🎵</div>
+          <div style="color:white;font-size:20px;font-weight:bold;">听戏曲音乐</div>
+          <div style="color:rgba(255,255,255,0.8);font-size:14px;">秦腔、豫剧、陇剧</div>
+        </div>
+        <div onclick="openActivity('story')" style="background:linear-gradient(135deg,#FF9800,#E65100);border-radius:var(--radius);padding:20px;text-align:center;cursor:pointer;transition:transform 0.2s;" ontouchstart="this.style.transform='scale(0.95)'" ontouchend="this.style.transform='scale(1)'">
+          <div style="font-size:50px;margin-bottom:8px;">📖</div>
+          <div style="color:white;font-size:20px;font-weight:bold;">听故事</div>
+          <div style="color:rgba(255,255,255,0.8);font-size:14px;">有声故事节目</div>
+        </div>
+        <div onclick="openActivity('garden')" style="background:linear-gradient(135deg,#4CAF50,#1B5E20);border-radius:var(--radius);padding:20px;text-align:center;cursor:pointer;transition:transform 0.2s;" ontouchstart="this.style.transform='scale(0.95)'" ontouchend="this.style.transform='scale(1)'">
+          <div style="font-size:50px;margin-bottom:8px;">🌱</div>
+          <div style="color:white;font-size:20px;font-weight:bold;">养花种菜</div>
+          <div style="color:rgba(255,255,255,0.8);font-size:14px;">记录您的小花园</div>
+        </div>
+        <div onclick="openActivity('chat')" style="background:linear-gradient(135deg,#2196F3,#0D47A1);border-radius:var(--radius);padding:20px;text-align:center;cursor:pointer;transition:transform 0.2s;" ontouchstart="this.style.transform='scale(0.95)'" ontouchend="this.style.transform='scale(1)'">
+          <div style="font-size:50px;margin-bottom:8px;">💬</div>
+          <div style="color:white;font-size:20px;font-weight:bold;">邻里聊天</div>
+          <div style="color:rgba(255,255,255,0.8);font-size:14px;">周边老友联系</div>
+        </div>
+      </div>
+
+      <div class="section-title">🌟 今日正能量</div>
+      <div id="positiveCard" style="background:linear-gradient(135deg,#FF9A9E,#FAD0C4);border-radius:var(--radius);padding:24px;text-align:center;margin-bottom:20px;box-shadow:var(--shadow);">
+        <div style="font-size:50px;margin-bottom:12px;">🌸</div>
+        <p style="font-size:22px;color:#8B2E2E;font-family:'Ma Shan Zheng',cursive;line-height:1.8;" id="positiveText"></p>
+      </div>
+
+      <div class="section-title">🍳 今日饮食记录</div>
+      <div class="food-log" id="foodLog">
+        <div class="food-item">
+          <div class="food-emoji">🍚</div>
+          <div class="food-info">
+            <div class="food-name">小米粥 + 馒头</div>
+            <div class="food-cal">低糖早餐 ✅</div>
+          </div>
+          <div class="food-time">07:30</div>
+        </div>
+        <div class="food-item">
+          <div class="food-emoji">🥦</div>
+          <div class="food-info">
+            <div class="food-name">蒸蔬菜 + 豆腐</div>
+            <div class="food-cal">低盐午餐 ✅</div>
+          </div>
+          <div class="food-time">12:00</div>
+        </div>
+      </div>
+      <button onclick="addFood()" style="width:100%;margin-top:12px;padding:14px;background:linear-gradient(135deg,#F4A261,#E65100);color:white;border:none;border-radius:18px;font-size:19px;font-family:inherit;cursor:pointer;font-weight:bold;">
+        + 记录我吃了什么
+      </button>
+
+      <div class="section-title" style="margin-top:20px;">💤 睡眠记录</div>
+      <div style="background:var(--card-white);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+          <div style="text-align:center;background:#EDE7F6;border-radius:16px;padding:16px;">
+            <div style="font-size:32px;">🛏️</div>
+            <div style="font-size:16px;color:var(--text-mid);">昨晚入睡</div>
+            <div style="font-size:28px;font-weight:bold;color:#6C3483;">21:30</div>
+          </div>
+          <div style="text-align:center;background:#E8F5E9;border-radius:16px;padding:16px;">
+            <div style="font-size:32px;">☀️</div>
+            <div style="font-size:16px;color:var(--text-mid);">今早起床</div>
+            <div style="font-size:28px;font-weight:bold;color:#2E7D32;">06:00</div>
+          </div>
+        </div>
+        <div style="text-align:center;font-size:20px;color:var(--text-mid);">
+          😴 睡了约 <b style="color:var(--warm-red);font-size:28px;">8.5</b> 小时 — 棒棒哒！👍
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="switchNav('home')">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">首页</span>
+    </button>
+    <button class="nav-item" id="nav-health" onclick="switchNav('health')">
+      <span class="nav-icon">❤️</span>
+      <span class="nav-label">健康</span>
+    </button>
+    <button class="nav-item" id="nav-exercise" onclick="switchNav('exercise')">
+      <span class="nav-icon">🏃‍♀️</span>
+      <span class="nav-label">运动</span>
+    </button>
+    <button class="nav-item" id="nav-ai" onclick="switchNav('ai')">
+      <span class="nav-icon">💬</span>
+      <span class="nav-label">问答</span>
+    </button>
+    <button class="nav-item" id="nav-family" onclick="switchNav('family')">
+      <span class="nav-icon">👨‍👩‍👧</span>
+      <span class="nav-label">家人</span>
+    </button>
+    <button class="nav-item" id="nav-life" onclick="switchNav('life')">
+      <span class="nav-icon">🌸</span>
+      <span class="nav-label">生活</span>
+    </button>
+  </nav>
+
+</div><!-- end app -->
+
+<!-- ===== MODALS ===== -->
+<!-- Record Modal -->
+<div class="modal-overlay" id="recordModal" onclick="closeModalOnBg(event,'recordModal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="recordTitle">📝 记录健康数据</div>
+    <div id="recordContent"></div>
+  </div>
+</div>
+
+<!-- Module Modal -->
+<div class="modal-overlay" id="moduleModal" onclick="closeModalOnBg(event,'moduleModal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div id="moduleContent"></div>
+  </div>
+</div>
+
+<!-- Exercise Modal -->
+<div class="modal-overlay" id="exerciseModal" onclick="closeModalOnBg(event,'exerciseModal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div id="exerciseContent"></div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const state = {
+  waterCount: 0,
+  steps: 3000,
+  mood: null,
+  bp: null, bs: null, hr: null, wt: null,
+  medTaken: {},
+  totalWater: 0,
+  totalDays: 0,
+  medDays: 0,
+};
+
+const scheduleData = [
+  { time: '07:00', title: '起床热身操', desc: '膝盖预热，慢慢起床，先坐几分钟再站起', done: true },
+  { time: '07:30', title: '早餐 & 吃药', desc: '血压药、心脏药饭后服用', done: true },
+  { time: '09:00', title: '慢步散步', desc: '小区散步20分钟，步伐要慢', done: false },
+  { time: '10:30', title: '测量血压', desc: '安静坐5分钟后再测量，记录结果', done: false },
+  { time: '12:00', title: '午餐', desc: '低盐低糖，多吃蔬菜，少油少盐', done: false },
+  { time: '13:00', title: '午休', desc: '午睡30-60分钟，不宜过久', done: false },
+  { time: '16:00', title: '测量血糖', desc: '餐后2小时血糖测量', done: false },
+  { time: '18:00', title: '晚餐 & 吃药', desc: '晚饭要少，八分饱即可', done: false },
+  { time: '19:00', title: '踮脚运动', desc: '扶着椅背做50次踮脚，促进腿部循环', done: false },
+  { time: '21:00', title: '泡脚放松', desc: '温水泡脚20分钟，水温不超过42℃', done: false },
+  { time: '21:30', title: '准备入睡', desc: '关灯，深呼吸，让心情平静下来', done: false },
+];
+
+const medicines = [
+  { name: '血压药', icon: '💊', dose: '1片 / 次', times: ['早餐后', '晚餐后'], color: '#FF6B6B' },
+  { name: '阿司匹林', icon: '🔴', dose: '0.5片 / 次', times: ['早餐后'], color: '#E53935', note: '心脏术后必吃' },
+  { name: '血糖药', icon: '🟠', dose: '1片 / 次', times: ['早餐前', '晚餐前'], color: '#F4A261' },
+  { name: '护心药', icon: '❤️', dose: '1片 / 次', times: ['早餐后'], color: '#FF4B8A', note: '心脏术后' },
+];
+
+const quickQs = [
+  '我的血压多少算正常？', '膝盖痛怎么办？', '心脏手术后能剧烈运动吗？',
+  '高血糖能吃哪些水果？', '静脉曲张要注意什么？', '高血压不能吃什么？',
+  '起床头晕是怎么回事？', '我的药能一起吃吗？'
+];
+
+const aiAnswers = {
+  '我的血压多少算正常？': '正常血压是收缩压（高压）低于120，舒张压（低压）低于80，写成120/80。像您有高血压，医生一般建议控制在130/80以下。如果血压超过160/100，要及时告诉医生哦！💊',
+  '膝盖痛怎么办？': '膝盖痛要注意：①起床前先活动活动膝盖再站起来；②上下楼梯扶扶手，慢慢走；③可以用热毛巾敷膝盖20分钟，很舒服的；④避免蹲厕所，换坐式马桶；⑤膝盖痛加重要看骨科医生哦！🦵',
+  '心脏手术后能剧烈运动吗？': '心脏手术后不能剧烈运动！您做了手术已经5年了，可以做温和运动：散步、八段锦、深呼吸。运动时心跳不要超过100下/分钟。感觉心跳加快、喘气、胸闷要马上休息！❤️',
+  '高血糖能吃哪些水果？': '血糖高的人可以吃含糖量低的水果：草莓、蓝莓、苹果、梨、桃子（小份）。不能多吃的有：西瓜、荔枝、龙眼、芒果、葡萄。每天水果量不超过200克，饭后一小时吃最好！🍓',
+  '静脉曲张要注意什么？': '静脉曲张要注意：①不要长时间站立，站一会儿就坐一会儿；②平躺时腿抬高，垫个枕头；③多做踮脚运动，促进血液回流；④不要穿过紧的衣服；⑤如果腿疼或皮肤变色要看医生！🦶',
+  '高血压不能吃什么？': '高血压要少吃咸的！①腌菜、咸菜、酱油要少用；②腊肉、香肠、火腿要少吃；③味精要少放；④方便面尽量不吃；⑤每天盐不超过5克（一小勺）。北方饮食普遍偏咸，要特别注意！🧂',
+  '起床头晕是怎么回事？': '起床头晕很可能是"体位性低血压"，就是起来太快，血往下流，脑子一时供血不足。解决方法：①醒来先在床上坐几分钟；②再把腿放下来坐一会儿；③最后再慢慢站起来；④扶着床沿或墙壁。这样就不容易晕了！😊',
+  '我的药能一起吃吗？': '这个问题要问您的主治医生最准确！一般来说，您的血压药、心脏药、血糖药是医生根据您的情况一起开的，可以同时吃。但如果您买了其他药，一定要先告诉医生，不能自己乱加药！药不能随便停哦！💊',
+};
+
+const positiveTexts = [
+  '您辛苦了一辈子，现在正是享福的时候！每一天都是上天给的礼物 🌸',
+  '身体健康是最大的财富，坚持每天记录，您真的很棒！💪',
+  '儿孙自有儿孙福，您只管保重自己，孩子们看着您健康，是最幸福的事！❤️',
+  '年龄不是问题，快乐的心让人年轻！笑一笑，十年少！😊',
+  '甘肃的土地养育了您，您也要好好养育自己的身体！🌻',
+  '每天喝够水、按时吃药、多走走路，小习惯带来大健康！💧',
+  '今天是特别的一天，因为您还在好好生活！这就是最美好的事 🌟',
+];
+
+const knowledgeData = [
+  { icon: '🫀', title: '心脏手术后如何生活', preview: '保持规律作息，避免情绪激动，定期复查，按时服药缺一不可...', color: '#FF6B9D' },
+  { icon: '🩸', title: '血压高了怎么办', preview: '深呼吸5分钟，平躺休息，测量后若超过180要及时就医...', color: '#FF6B6B' },
+  { icon: '🍬', title: '三高老人每日饮食指南', preview: '早餐小米粥最好，午餐蔬菜豆腐鱼，晚餐少吃七八分饱...', color: '#F4A261' },
+  { icon: '🦵', title: '膝盖痛的日常护理', preview: '热敷减轻疼痛，起床前先活动，避免蹲跪，换坐式马桶...', color: '#45B7D1' },
+  { icon: '🦶', title: '静脉曲张的家庭护理', preview: '每天做踮脚运动，休息时抬高腿部，穿着宽松舒适...', color: '#8E44AD' },
+  { icon: '😴', title: '老年人睡眠改善方法', preview: '固定作息时间，睡前泡脚，不看手机，喝杯热牛奶...', color: '#5B5EA6' },
+];
+
+const moduleData = {
+  heart: {
+    title: '❤️ 心脏术后护理', color: 'linear-gradient(135deg,#FF6B9D,#FF4B8A)',
+    intro: '您在2020年做了心脏直视手术，现在已经恢复得很好！保持以下习惯很重要：',
+    tips: ['每天按时服用抗凝药（阿司匹林）和其他心脏药，不能自行停药', '避免剧烈运动，散步是最好的运动方式', '情绪要平稳，生气、激动、大哭都对心脏不好', '每年至少复查一次心脏彩超和心电图', '如有胸痛、心跳不规律、呼吸困难，立即就医或拨打120', '饮食要清淡，少盐少油，多吃蔬菜', '不要憋气用力，上厕所困难要告诉医生'],
+    warning: '⚠️ 心脏手术后特别注意：感冒发烧也要重视，因为感染对心脏有风险！'
+  },
+  hypertension: {
+    title: '🩸 高血压管理', color: 'linear-gradient(135deg,#FF6B6B,#E53935)',
+    intro: '高血压是慢性病，需要长期管理，但通过生活方式改善和规律用药，完全可以控制得很好！',
+    tips: ['每天同一时间测量血压，最好早晨起床后和晚上睡前各测一次', '血压药必须每天按时服用，不能因为感觉好就停药', '每天盐的摄入不超过5克（约一个小勺）', '不喝浓茶、不喝咖啡、不喝酒', '保持大便通畅，用力排便会使血压升高', '情绪平和，遇事不要生气', '天气变冷要注意保暖，寒冷会使血管收缩血压升高'],
+    warning: '🚨 血压超过180/110，头痛剧烈、视物模糊，立即就医！'
+  },
+  diabetes: {
+    title: '🍬 高血糖控制', color: 'linear-gradient(135deg,#F4A261,#E65100)',
+    intro: '血糖控制得好，可以避免很多并发症。您做到饮食控制和规律用药，就是最好的治疗！',
+    tips: ['饭量要固定，不要一顿多一顿少', '主食以粗粮为主：小米、燕麦、玉米面', '每餐先吃蔬菜，再吃肉，最后吃主食，这样血糖升得慢', '水果不超过200克/天，选草莓苹果梨', '餐后30分钟慢步散步，有助于降血糖', '每天监测空腹和餐后血糖，记录下来', '不能随意停药，低血糖比高血糖更危险'],
+    warning: '⚠️ 低血糖症状：头晕、冒冷汗、发抖，马上吃2块糖或喝糖水！'
+  },
+  knee: {
+    title: '🦵 膝关节保护', color: 'linear-gradient(135deg,#45B7D1,#2196F3)',
+    intro: '膝盖痛很常见，特别是您年轻时干活多，关节磨损。但通过正确的保护，可以减轻疼痛！',
+    tips: ['每天早上起床前，在床上先做几分钟脚踝画圈、膝盖弯曲，热身再起床', '从坐到站：先坐到椅子边缘，双脚分开，双手撑椅扶手，慢慢用腿力站起来', '上下楼梯要扶扶手，健腿先上，病腿先下', '避免蹲着干活，蹲厕所换坐式', '可以用热毛巾或热宝敷膝盖，每次20分钟，感觉很舒服', '不要跑步、跳绳、爬山，这些都伤膝盖', '减轻体重对膝盖帮助很大'],
+    warning: '🔔 膝盖如果肿胀、发热、剧烈疼痛，需要去医院检查！'
+  },
+  vein: {
+    title: '🦶 静脉曲张护理', color: 'linear-gradient(135deg,#8E44AD,#6C3483)',
+    intro: '静脉曲张是腿部静脉血液回流不畅。不要以为只是难看，要认真护理，防止进一步发展！',
+    tips: ['每天做踮脚运动100次，可以分几次做，促进腿部血液循环', '休息时把腿抬高，比心脏高就好，可以垫枕头', '不要长时间站立，站15-20分钟要坐下休息一会儿', '不要盘腿坐，不要翘二郎腿，会压迫血管', '洗完澡用手由脚往膝盖方向轻轻按摩', '穿宽松的裤子，不穿紧身裤袜', '如果腿部出现溃烂或血栓迹象，立即就医'],
+    warning: '🚨 腿部皮肤变黑、溃烂，或者发现硬块，要及时看血管外科！'
+  },
+  mental: {
+    title: '😊 心理健康', color: 'linear-gradient(135deg,#27AE60,#1E8449)',
+    intro: '身体健康和心理健康同样重要！您一个人在甘肃，孩子们在广东，要特别注意心理健康。',
+    tips: ['每天给孩子打个视频电话，哪怕说几句话也好', '保持和邻居的联系，出去走走，和老伙伴聊天', '培养一个爱好：种花、听戏、散步都很好', '如果心里难受，要告诉孩子们，不要憋在心里', '每天找3件让自己高兴的事情，哪怕是小事', '保持规律的生活作息，生活有规律心情才会好', '接受自己的身体状况，积极配合治疗就是最大的勇气'],
+    warning: '💕 孩子们虽然不在身边，但心里一直牵挂着您！有困难随时说！'
+  },
+  sleep: {
+    title: '😴 改善睡眠', color: 'linear-gradient(135deg,#5B5EA6,#3D3D8F)',
+    intro: '好的睡眠对恢复身体非常重要。老年人睡眠容易浅，但有很多方法可以改善！',
+    tips: ['固定时间睡觉起床，哪怕周末也一样', '睡前1小时不看手机，不看让人激动的电视', '睡前泡脚20分钟，放松效果很好', '卧室要安静、黑暗、温度适宜', '睡前喝一杯温热牛奶', '午睡不超过30分钟，太久反而晚上睡不着', '如果长期失眠要告诉医生，不要自己买安眠药'],
+    warning: '⚠️ 睡眠呼吸暂停（打鼾、憋气）会影响心脏，要告诉医生！'
+  },
+  nutrition: {
+    title: '🥗 营养饮食', color: 'linear-gradient(135deg,#F39C12,#D68910)',
+    intro: '适合三高老人的饮食，不是要您不吃好的，而是要吃得巧、吃得健康！',
+    tips: ['早餐：小米粥/燕麦粥+一个鸡蛋+少量蔬菜', '午餐：粗粮主食+鱼/鸡肉+3种蔬菜（最重要的一餐）', '晚餐：要少，半碗主食+蔬菜即可', '多喝水，每天8杯，不要等渴了再喝', '烹饪方法：蒸、煮、炖为主，少油炸少烧烤', '少吃加工食品：腊肉、火腿、咸菜、方便面', '每周吃1-2次深海鱼（鲫鱼也行），对心脏好'],
+    warning: '💡 甘肃农村饮食习惯偏咸，要注意少盐！盐是高血压的大敌！'
+  }
+};
+
+const exerciseData = {
+  walk: {
+    title: '🚶‍♀️ 慢步散步指导',
+    steps: ['穿上舒适的平底鞋，最好是有缓震底的运动鞋', '先原地踏步2分钟，让腿脚热身', '保持每分钟60-80步的慢速，不要追求速度', '走路时抬头挺胸，两臂自然摆动', '每次散步20-30分钟，中途可以休息', '散步后不要马上坐下，先原地慢走2分钟降温', '觉得心跳加快或气喘就要停下来休息'],
+    note: '💡 适合心脏手术后的运动，每天坚持对心脏有好处！'
+  },
+  knee: {
+    title: '🦵 膝盖热身操（起床前做）',
+    steps: ['仰躺床上，把一条腿伸直抬高30厘米，保持5秒，放下，换腿，各做10次', '仰躺，双膝弯曲，脚掌踩床面，双脚踝一起画圈，顺时针10次逆时针10次', '坐在床边，一条腿向前踢直，保持5秒放下，换腿，各10次', '做完后扶着床沿，先坐几分钟再慢慢站起来', '感觉膝盖有热感、不那么僵硬了，就可以起床了'],
+    note: '⏰ 每天起床前做，5分钟就够，可以大大减轻膝盖疼痛！'
+  },
+  breath: {
+    title: '🌬️ 深呼吸降压练习',
+    steps: ['找个安静地方坐下，背靠椅背，全身放松', '用鼻子缓缓吸气，数4下（大约4秒）', '屏住呼吸，数2下', '用嘴缓缓呼气，数6下，把气全部吐出', '休息2下，再重复', '做10-15分钟，每天1-2次', '有些人做完会感觉很困，可以小睡一会儿'],
+    note: '💊 深呼吸可以帮助降低血压5-10，是纯天然的降压方法！'
+  },
+  taichi: {
+    title: '🧘‍♀️ 八段锦简化版（适合老人）',
+    steps: ['双脚与肩同宽，全身放松，自然呼吸', '双手向上托举，感受身体拉伸', '左右开弓，像拉弓一样扩展胸部', '调理脾胃，双手交替上举', '五劳七伤往后瞧，头慢慢向左右转', '双手攀足，弯腰向前（量力而行，不要强迫）', '出拳亮翅，双拳向前推', '背后七颠，提脚跟站，轻轻放下'],
+    note: '⚠️ 不要强迫，做到自己能接受的程度就好，重在坚持！'
+  },
+  stretch: {
+    title: '🤸‍♀️ 坐姿拉伸（坐着做不伤膝）',
+    steps: ['坐在有靠背的椅子上，腰背挺直', '头部：缓缓向左转到极限，保持5秒，再转右，各5次', '肩部：双肩向上耸起，保持3秒，放下，做10次', '手腕：双手握拳，旋转手腕，各方向10次', '脚踝：一条腿向前伸，脚踝顺时针逆时针各画10个圈，换腿', '腰部：双手扶椅背，身体缓缓向左转，保持5秒，换右边', '做完后起立时慢慢来，扶着椅子'],
+    note: '🌟 坐着运动安全不伤膝，静脉曲张的人特别适合！'
+  },
+  leg: {
+    title: '🦶 踮脚运动（促进腿部循环）',
+    steps: ['站在椅背或墙边，双手扶稳', '双脚并拢，慢慢踮起脚尖，保持2秒', '缓缓放下脚跟', '重复50-100次，可以分2-3次做', '做完后抬高一条腿，甩甩放松', '也可以坐着做：坐在椅子上，脚跟踩地，脚尖向上抬起放下', '每天早中晚各做一组'],
+    note: '💪 踮脚是最简单的促进静脉回流运动，对静脉曲张非常有效！'
+  }
+};
+
+// ===== INIT =====
+function init() {
+  initSplash();
+  initDateTime();
+  initSchedule();
+  initKnowledge();
+  initMedicine();
+  initMoodRow();
+  initPositive();
+  initQuickQs();
+  updateStats();
+  setInterval(initDateTime, 60000);
+}
+
+function initSplash() {
+  const flowerEmojis = ['🌸','🌺','🌼','🌻','💐','🌹','🪷'];
+  const sf = document.getElementById('splashFlowers');
+  for(let i=0;i<12;i++){
+    const f = document.createElement('div');
+    f.className = 'flower';
+    f.textContent = flowerEmojis[i%flowerEmojis.length];
+    f.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${4+Math.random()*4}s;`;
+    sf.appendChild(f);
+  }
+  setTimeout(()=>{
+    document.getElementById('splash').classList.add('hide');
+    document.getElementById('app').style.opacity='1';
+  }, 2500);
+}
+
+function initDateTime() {
+  const now = new Date();
+  const h = now.getHours();
+  let greeting = h<5?'夜深了，注意休息':h<9?'早上好，妈妈！':h<12?'上午好，妈妈！':h<14?'午好，妈妈！':h<18?'下午好，妈妈！':h<21?'傍晚好，妈妈！':'晚上好，妈妈！';
+  const subs = ['记得按时吃药，多喝热水 ☕','今天心情怎么样？记得记录 😊','儿女们都在挂念您 ❤️','天气不错，等会儿出去散散步吧 🚶‍♀️','记得做踮脚运动，对腿好 🦶'];
+  document.getElementById('greetingText').textContent = greeting;
+  document.getElementById('greetingSub').textContent = subs[now.getDate()%subs.length];
+  const months=['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+  const days=['周日','周一','周二','周三','周四','周五','周六'];
+  document.getElementById('dateDisplay').textContent = `${now.getMonth()+1}月${now.getDate()}日 ${days[now.getDay()]}`;
+}
+
+function initSchedule() {
+  const list = document.getElementById('scheduleList');
+  list.innerHTML = scheduleData.map((item,i)=>`
+    <div class="schedule-item ${item.done?'s-done':''} slide-up" style="animation-delay:${i*0.05}s" onclick="toggleSchedule(${i})">
+      <div class="stime">${item.time}</div>
+      <div class="stask">
+        <div class="stitle">${item.title}</div>
+        <div class="sdesc">${item.desc}</div>
+      </div>
+      <div class="check-circle ${item.done?'done':''}" id="check-${i}">${item.done?'✓':''}</div>
+    </div>
+  `).join('');
+}
+
+function toggleSchedule(i) {
+  scheduleData[i].done = !scheduleData[i].done;
+  initSchedule();
+  if(scheduleData[i].done) {
+    showToast(`✅ 完成：${scheduleData[i].title}！`);
+    spawnHearts();
+  }
+}
+
+function initKnowledge() {
+  const scroll = document.getElementById('knowScroll');
+  scroll.innerHTML = knowledgeData.map(k=>`
+    <div class="know-card bounce-in" onclick="showToast('📖 正在加载：${k.title}')">
+      <div class="know-visual" style="background:${k.color}20;">${k.icon}</div>
+      <div class="know-body">
+        <div class="know-title">${k.title}</div>
+        <div class="know-preview">${k.preview}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function initMedicine() {
+  const grid = document.querySelector('.medicine-grid');
+  if(!grid) return;
+  grid.innerHTML = medicines.map((m,i)=>`
+    <div class="med-card">
+      <div class="med-top">
+        <span class="med-icon">${m.icon}</span>
+        <div class="med-info">
+          <div class="med-name">${m.name}</div>
+          <div class="med-dose">${m.dose}${m.note?` · ${m.note}`:''}</div>
+        </div>
+      </div>
+      <div class="med-time-row">
+        ${m.times.map(t=>`<span class="med-time ${state.medTaken[i+t]?'med-taken':''}">${t}</span>`).join('')}
+      </div>
+      <button class="take-btn ${state.medTaken[i]?'taken':''}" onclick="takeMed(${i})">
+        ${state.medTaken[i]?'✅ 已服用':'💊 记录服药'}
+      </button>
+    </div>
+  `).join('');
+}
+
+function takeMed(i) {
+  state.medTaken[i] = true;
+  initMedicine();
+  showToast('✅ 已记录服药，真棒！继续保持！');
+  spawnHearts();
+}
+
+function initMoodRow() {
+  const moods = [
+    {emoji:'😄',label:'很开心'},{emoji:'😊',label:'还不错'},{emoji:'😐',label:'一般般'},
+    {emoji:'😔',label:'有点累'},{emoji:'😰',label:'不舒服'}
+  ];
+  const moodMsgs = {
+    '😄':'太棒了！心情好对身体也有好处！今天一定能过得很愉快！🌟',
+    '😊':'不错哦！保持这种好状态，做点喜欢的事情让自己更开心！☀️',
+    '😐':'没关系，有时候就是平平淡淡的，出去走走可能会好一点！🚶‍♀️',
+    '😔':'看起来有点累了，今天少做点事，好好休息，给孩子们打个电话聊聊！❤️',
+    '😰':'身体不舒服一定要说出来，不要硬撑！量一下血压，如果很难受告诉孩子们！🏥',
+  };
+  const row = document.getElementById('moodRow');
+  if(!row) return;
+  row.innerHTML = moods.map(m=>`
+    <div class="mood-item ${state.mood===m.emoji?'selected':''}" onclick="selectMood('${m.emoji}','${moodMsgs[m.emoji]}')">
+      <span class="mood-emoji">${m.emoji}</span>
+      <span class="mood-label">${m.label}</span>
+    </div>
+  `).join('');
+}
+
+function selectMood(emoji, msg) {
+  state.mood = emoji;
+  initMoodRow();
+  const msgEl = document.getElementById('moodMessage');
+  msgEl.textContent = msg;
+  msgEl.style.display = 'block';
+  showToast('💕 心情已记录！');
+}
+
+function initPositive() {
+  const el = document.getElementById('positiveText');
+  if(!el) return;
+  const d = new Date().getDate();
+  el.textContent = positiveTexts[d%positiveTexts.length];
+}
+
+function initQuickQs() {
+  const container = document.getElementById('quickQuestions');
+  if(!container) return;
+  container.innerHTML = quickQs.map(q=>`<button class="q-chip" onclick="askQuestion('${q}')">${q}</button>`).join('');
+}
+
+function updateStats() {
+  const d = document.getElementById('totalDays');
+  const w = document.getElementById('totalWater');
+  const m = document.getElementById('medDays');
+  if(d) d.textContent = state.totalDays;
+  if(w) w.textContent = state.totalWater;
+  if(m) m.textContent = state.medDays;
+}
+
+// ===== NAV =====
+function switchNav(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pageMap = { home:'page-home', health:'page-health', exercise:'page-exercise', ai:'page-ai', family:'page-family', life:'page-life' };
+  document.getElementById(pageMap[page]).classList.add('active');
+  document.getElementById('nav-'+page).classList.add('active');
+  window.scrollTo(0,0);
+  if(page==='life') { initMoodRow(); initPositive(); }
+  if(page==='health') { updateStats(); }
+}
+
+function showPage(pageId) {
+  const map = { 'medicine':'home', 'exercise':'exercise', 'mood':'life', 'food':'life', 'family':'family', 'ai':'ai', 'sleep':'life' };
+  switchNav(map[pageId]||'home');
+  if(pageId==='medicine') {
+    setTimeout(()=>{
+      const medSection = document.querySelector('.medicine-grid');
+      if(medSection) medSection.scrollIntoView({behavior:'smooth'});
+    },200);
+  }
+}
+
+// ===== WATER =====
+function addWater() {
+  state.waterCount = Math.min(8, state.waterCount + 1);
+  state.totalWater++;
+  document.getElementById('wc').textContent = state.waterCount;
+  showToast(`💧 喝水 +1！今天已喝 ${state.waterCount}/8 杯`);
+  spawnHearts();
+}
+
+// ===== STEPS =====
+function addSteps() {
+  const add = parseInt(prompt('请输入步数（比如：1000）：') || '0');
+  if(add>0) {
+    state.steps += add;
+    document.getElementById('stepCount').textContent = state.steps;
+    showToast(`🚶 +${add}步！今天共 ${state.steps} 步！`);
+    spawnHearts();
+  }
+}
+
+// ===== RECORD =====
+function openRecord(type) {
+  const modal = document.getElementById('recordModal');
+  const title = document.getElementById('recordTitle');
+  const content = document.getElementById('recordContent');
+  const configs = {
+    'blood-pressure': {
+      t: '🩸 记录血压',
+      html: `<div class="input-group"><label class="input-label">高压（收缩压）</label><input class="big-input" id="r1" type="number" placeholder="例：135" /></div>
+             <div class="input-group"><label class="input-label">低压（舒张压）</label><input class="big-input" id="r2" type="number" placeholder="例：85" /></div>
+             <div style="background:#FFF3E0;border-radius:16px;padding:14px;margin-bottom:16px;font-size:17px;color:#8B4513;">💡 正常范围：120-130 / 70-85。心脏术后建议控制在130/80以下。</div>
+             <button class="save-btn" onclick="saveRecord('blood-pressure')">💾 保存记录</button>`
+    },
+    'blood-sugar': {
+      t: '🍬 记录血糖',
+      html: `<div class="input-group"><label class="input-label">空腹血糖（mmol/L）</label><input class="big-input" id="r1" type="number" step="0.1" placeholder="例：6.5" /></div>
+             <div style="background:#FFF3E0;border-radius:16px;padding:14px;margin-bottom:16px;font-size:17px;color:#8B4513;">💡 正常空腹血糖：3.9-6.1。饭后2小时血糖低于7.8为正常。</div>
+             <button class="save-btn" onclick="saveRecord('blood-sugar')">💾 保存记录</button>`
+    },
+    'heart-rate': {
+      t: '❤️ 记录心率',
+      html: `<div class="input-group"><label class="input-label">心率（次/分钟）</label><input class="big-input" id="r1" type="number" placeholder="例：72" /></div>
+             <div style="background:#FFF3E0;border-radius:16px;padding:14px;margin-bottom:16px;font-size:17px;color:#8B4513;">💡 正常心率：60-100次/分钟。心脏手术后心跳可能稍快，请遵医嘱。</div>
+             <button class="save-btn" onclick="saveRecord('heart-rate')">💾 保存记录</button>`
+    },
+    'weight': {
+      t: '⚖️ 记录体重',
+      html: `<div class="input-group"><label class="input-label">体重（公斤）</label><input class="big-input" id="r1" type="number" step="0.1" placeholder="例：62.5" /></div>
+             <div style="background:#FFF3E0;border-radius:16px;padding:14px;margin-bottom:16px;font-size:17px;color:#8B4513;">💡 建议每天早上起床后、上厕所后测量，这样最准确。</div>
+             <button class="save-btn" onclick="saveRecord('weight')">💾 保存记录</button>`
+    },
+    'all': {
+      t: '📝 今日健康记录',
+      html: `<div class="input-group"><label class="input-label">🩸 高压 / 低压（mmHg）</label>
+             <div style="display:flex;gap:10px;"><input class="big-input" id="r_bp1" type="number" placeholder="135" style="flex:1"/><span style="font-size:28px;line-height:62px;">/</span><input class="big-input" id="r_bp2" type="number" placeholder="85" style="flex:1"/></div></div>
+             <div class="input-group"><label class="input-label">🍬 空腹血糖（mmol/L）</label><input class="big-input" id="r_bs" type="number" step="0.1" placeholder="6.5" /></div>
+             <div class="input-group"><label class="input-label">❤️ 心率（次/分）</label><input class="big-input" id="r_hr" type="number" placeholder="72" /></div>
+             <div class="input-group"><label class="input-label">⚖️ 体重（公斤）</label><input class="big-input" id="r_wt" type="number" step="0.1" placeholder="62" /></div>
+             <button class="save-btn" onclick="saveAllRecords()">💾 一键保存所有数据</button>`
+    }
+  };
+  const cfg = configs[type] || configs['all'];
+  title.textContent = cfg.t;
+  content.innerHTML = cfg.html;
+  modal.classList.add('show');
+}
+
+function saveRecord(type) {
+  const v1 = document.getElementById('r1')?.value;
+  const v2 = document.getElementById('r2')?.value;
+  if(!v1) { showToast('⚠️ 请输入数值！'); return; }
+  if(type==='blood-pressure') {
+    if(!v2){ showToast('⚠️ 请输入低压！'); return; }
+    state.bp = `${v1}/${v2}`;
+    document.getElementById('bpValue').textContent = state.bp;
+    const high = parseInt(v1);
+    document.getElementById('bpStatus').className = 'status ' + (high>160?'status-bad':high>130?'status-warn':'status-good');
+    document.getElementById('bpStatus').textContent = high>160?'偏高！':high>130?'稍高':' 正常';
+  } else if(type==='blood-sugar') {
+    state.bs = v1;
+    document.getElementById('bsValue').textContent = v1+'mmol';
+    const val = parseFloat(v1);
+    document.getElementById('bsStatus').className = 'status ' + (val>8?'status-bad':val>6.1?'status-warn':'status-good');
+    document.getElementById('bsStatus').textContent = val>8?'偏高':val>6.1?'稍高':'正常';
+  } else if(type==='heart-rate') {
+    state.hr = v1;
+    document.getElementById('hrValue').textContent = v1+'次';
+    const val = parseInt(v1);
+    document.getElementById('hrStatus').className = 'status ' + (val>100||val<55?'status-bad':'status-good');
+    document.getElementById('hrStatus').textContent = val>100||val<55?'注意':'正常';
+  } else if(type==='weight') {
+    state.wt = v1;
+    document.getElementById('wtValue').textContent = v1+'kg';
+    document.getElementById('wtStatus').className = 'status status-good';
+    document.getElementById('wtStatus').textContent = '已记录';
+  }
+  state.totalDays = Math.max(state.totalDays, 1);
+  closeModal('recordModal');
+  showToast('✅ 数据已保存！您真棒！坚持记录身体更健康！');
+  spawnHearts();
+}
+
+function saveAllRecords() {
+  const bp1 = document.getElementById('r_bp1')?.value;
+  const bp2 = document.getElementById('r_bp2')?.value;
+  const bs = document.getElementById('r_bs')?.value;
+  const hr = document.getElementById('r_hr')?.value;
+  const wt = document.getElementById('r_wt')?.value;
+  let saved = 0;
+  if(bp1&&bp2){ state.bp=`${bp1}/${bp2}`; document.getElementById('bpValue').textContent=state.bp; document.getElementById('bpStatus').textContent='已记录'; document.getElementById('bpStatus').className='status status-good'; saved++; }
+  if(bs){ state.bs=bs; document.getElementById('bsValue').textContent=bs+'mmol'; document.getElementById('bsStatus').textContent='已记录'; document.getElementById('bsStatus').className='status status-good'; saved++; }
+  if(hr){ state.hr=hr; document.getElementById('hrValue').textContent=hr+'次'; document.getElementById('hrStatus').textContent='已记录'; document.getElementById('hrStatus').className='status status-good'; saved++; }
+  if(wt){ state.wt=wt; document.getElementById('wtValue').textContent=wt+'kg'; document.getElementById('wtStatus').textContent='已记录'; document.getElementById('wtStatus').className='status status-good'; saved++; }
+  if(saved===0){ showToast('⚠️ 请至少输入一项数据！'); return; }
+  state.totalDays++;
+  closeModal('recordModal');
+  showToast(`✅ 已保存 ${saved} 项数据！您非常棒！`);
+  spawnHearts();
+  updateStats();
+}
+
+// ===== MODULE =====
+function openModule(key) {
+  const data = moduleData[key];
+  if(!data) return;
+  const content = document.getElementById('moduleContent');
+  content.innerHTML = `
+    <div style="background:${data.color};border-radius:20px;padding:24px;margin-bottom:16px;text-align:center;color:white;">
+      <div style="font-size:28px;font-family:'Ma Shan Zheng',cursive;">${data.title}</div>
+    </div>
+    <div class="info-block">
+      <p style="font-size:19px;color:var(--text-dark);line-height:1.8;">${data.intro}</p>
+    </div>
+    <div class="info-block">
+      <h3>📋 注意事项</h3>
+      <ul class="tip-list">
+        ${data.tips.map(t=>`<li>${t}</li>`).join('')}
+      </ul>
+    </div>
+    <div style="background:#FFF3E0;border-radius:16px;padding:16px;font-size:18px;color:#8B4513;font-weight:bold;line-height:1.7;">
+      ${data.warning}
+    </div>
+    <div style="height:20px;"></div>
+  `;
+  document.getElementById('moduleModal').classList.add('show');
+}
+
+// ===== EXERCISE =====
+function openExercise(key) {
+  const data = exerciseData[key];
+  if(!data) return;
+  const content = document.getElementById('exerciseContent');
+  content.innerHTML = `
+    <div style="text-align:center;margin-bottom:16px;">
+      <h2 style="font-family:'Ma Shan Zheng',cursive;font-size:26px;color:var(--text-dark);">${data.title}</h2>
+    </div>
+    <div class="info-block">
+      <h3>📝 动作步骤</h3>
+      <ol style="list-style:none;">
+        ${data.steps.map((s,i)=>`<li style="font-size:18px;color:var(--text-mid);padding:10px 0;border-bottom:1px solid #f0f0f0;display:flex;gap:10px;"><span style="background:var(--warm-red);color:white;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">${i+1}</span>${s}</li>`).join('')}
+      </ol>
+    </div>
+    <div style="background:#E8F5E9;border-radius:16px;padding:16px;font-size:18px;color:#2E7D32;font-weight:bold;line-height:1.7;">${data.note}</div>
+    <button onclick="closeModal('exerciseModal');showToast('💪 加油！运动已开始！');" style="width:100%;margin-top:16px;padding:16px;background:linear-gradient(135deg,#27AE60,#1E8449);color:white;border:none;border-radius:18px;font-size:20px;font-family:inherit;cursor:pointer;font-weight:bold;">
+      ✅ 开始运动！
+    </button>
+    <div style="height:20px;"></div>
+  `;
+  document.getElementById('exerciseModal').classList.add('show');
+}
+
+// ===== AI CHAT =====
+function initQuickQs2() { initQuickQs(); }
+
+function askQuestion(q) {
+  const chat = document.getElementById('chatArea');
+  const input = document.getElementById('chatInput');
+  // Add user bubble
+  const ub = document.createElement('div');
+  ub.className = 'chat-bubble chat-user';
+  ub.textContent = q;
+  chat.appendChild(ub);
+  // Scroll
+  chat.scrollTop = chat.scrollHeight;
+  // Show typing
+  setTimeout(()=>{
+    const answer = aiAnswers[q] || `这是个很好的问题！关于"${q}"，建议您咨询您的主治医生，医生最了解您的具体情况。一般来说，保持规律作息、按时吃药、适当运动，对您的身体都有帮助！❤️`;
+    const ab = document.createElement('div');
+    ab.className = 'chat-bubble chat-ai';
+    ab.textContent = answer;
+    chat.appendChild(ab);
+    chat.scrollTop = chat.scrollHeight;
+  }, 800);
+  if(input) input.value = '';
+}
+
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const q = input?.value?.trim();
+  if(!q) return;
+  askQuestion(q);
+}
+
+// ===== OTHER =====
+function addFood() { showToast('🍚 饮食记录功能，可以记录您今天吃了什么！'); }
+function shareHealth() { showToast('📤 健康报告已发送给家人！他们会很开心的！❤️'); spawnHearts(); }
+function openActivity(type) {
+  const msgs = { music:'🎵 正在为您搜索甘肃秦腔、陇剧等地方戏曲...', story:'📖 正在为您推荐健康养生故事节目...', garden:'🌱 您的小花园记录本，记录每一颗种子的成长！', chat:'💬 您可以通过手机微信联系附近的老朋友！' };
+  showToast(msgs[type]||'🌟 功能开发中...');
+}
+
+// ===== MODAL =====
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+function closeModalOnBg(e, id) {
+  if(e.target===document.getElementById(id)) closeModal(id);
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ===== HEARTS =====
+function spawnHearts() {
+  const container = document.getElementById('floatingHearts');
+  const emojis = ['❤️','🌸','⭐','💕','🌟','💖'];
+  for(let i=0;i<5;i++){
+    setTimeout(()=>{
+      const h = document.createElement('div');
+      h.className = 'fheart';
+      h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      h.style.cssText = `left:${20+Math.random()*60}%;top:${60+Math.random()*30}%;animation-delay:${Math.random()*0.5}s;font-size:${20+Math.random()*20}px;`;
+      container.appendChild(h);
+      setTimeout(()=>h.remove(), 3000);
+    }, i*100);
+  }
+}
+
+// ===== START =====
+init();
+</script>
+</body>
+</html>
